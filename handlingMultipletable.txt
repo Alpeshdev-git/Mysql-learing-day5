@@ -1,0 +1,149 @@
+create table category(
+cid int primary key,
+cname varchar(15) unique not null,
+description varchar(30));
+
+insert into category values
+(1,'chips','very crunchy'),
+(2,'chocolate','very chocolaty'),
+(3,'snacks','yummy'),
+(4,'cold drinks','Thanda Thanda cool cool');
+
+create table product (
+
+  pid int primary key,
+  pname varchar(20),
+  price float(6,2) default 20.00,
+  qnt int check(qnt>0),
+  cid int,  
+  sid int,
+constraint fk_cid foreign key(cid) references category (cid) on delete set null,
+constraint fk_sid foreign key(sid)references salesman (sid)
+);
+
+insert into product values
+ (123,'lays',30,30.0,1,12),
+ (111,'pepsi',40,50.00,4,11),
+(134,'nachos',50,50.00,1,12),
+(124,'dairy milk',40,60.00,2,14),
+(125,'pringles',40,60.00,1,14),
+(213,'sketch pens',56,150.0,null,11),
+(167,'eraser',90,5.00,null,null);
+
+
+create table salesman(
+ sid int primary key,
+sname varchar(15) unique not null,
+city varchar(15)
+);
+
+insert into salesman values
+(11,'rahul','pune'),
+(12,'kirti','mumbai'),
+(13,'prasad','nashik'),
+(14,'arnav','amravati');
+
+
+1)
+select p.pid,p.pname,c.cid,c.cname from
+product p,category c
+where cname='chips';
+
+
++-----+-------------+-----+-------+
+| pid | pname       | cid | cname |
++-----+-------------+-----+-------+
+| 111 | pepsi       |   1 | chips |
+| 123 | lays        |   1 | chips |
+| 124 | dairy milk  |   1 | chips |
+| 125 | pringles    |   1 | chips |
+| 134 | nachos      |   1 | chips |
+| 167 | eraser      |   1 | chips |
+| 213 | sketch pens |   1 | chips |
++-----+-------------+-----+-------+
+7 rows in set (0.00 sec)
+
+2)
+SELECT *
+FROM salesman s
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM product p
+    WHERE p.sid = s.sid
+);
+
+
++-----+--------+--------+--------------+
+| sid | sname  | city   | credit_limit |
++-----+--------+--------+--------------+
+|  13 | prasad | nashik |         NULL |
++-----+--------+--------+--------------+
+1 row in set (0.01 sec)
+
+
+3)
+select * from category c
+where not exists (select cid from product p where p.cid=c.cid);
+
++-----+--------+-------------+
+| cid | cname  | description |
++-----+--------+-------------+
+|   3 | snacks | yummy       |
++-----+--------+-------------+
+1 row in set (0.00 sec)
+
+
+4)
+select * from product p
+where cid is null;
+
++-----+-------------+-------+------+------+------+
+| pid | pname       | price | qnt  | cid  | sid  |
++-----+-------------+-------+------+------+------+
+| 167 | eraser      | 90.00 |    5 | NULL | NULL |
+| 213 | sketch pens | 56.00 |  150 | NULL |   11 |
++-----+-------------+-------+------+------+------+
+2 rows in set (0.00 sec)
+
+
+
+5)
+select * from salesman
+where regexp_like (city,'^[pn.*]');
+
+    -> where regexp_like (city,'^[pn.*]');
++-----+--------+--------+
+| sid | sname  | city   |
++-----+--------+--------+
+|  11 | rahul  | pune   |
+|  13 | prasad | nashik |
++-----+--------+--------+
+2 rows in set (0.02 sec)
+
+
+6)
+alter table salesman
+add column credit_limit int;
+
+mysql> select * from salesman;
++-----+--------+----------+--------------+
+| sid | sname  | city     | credit_limit |
++-----+--------+----------+--------------+
+|  11 | rahul  | pune     |         NULL |
+|  12 | kirti  | mumbai   |         NULL |
+|  13 | prasad | nashik   |         NULL |
+|  14 | arnav  | amravati |         NULL |
++-----+--------+----------+--------------+
+4 rows in set (0.00 sec)
+
+7)
+
+select deptno,dname from
+dept where deptno not in(select deptno from emp);
+
++--------+------------+
+| deptno | dname      |
++--------+------------+
+|     40 | OPERATIONS |
++--------+------------+
+1 row in set (0.00 sec)
